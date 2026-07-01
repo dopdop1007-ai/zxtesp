@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZxTesp</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui,Segoe UI,Arial;
+}
+
+body{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:radial-gradient(circle at top,#1e293b,#0f172a);
+padding:20px;
+}
+
+.card{
+width:100%;
+max-width:450px;
+background:rgba(255,255,255,0.08);
+backdrop-filter: blur(14px);
+border:1px solid rgba(255,255,255,0.15);
+border-radius:18px;
+padding:30px;
+box-shadow:0 20px 60px rgba(0,0,0,0.5);
+color:white;
+}
+
+.logo{
+width:70px;
+height:70px;
+margin:auto;
+border-radius:50%;
+background:linear-gradient(135deg,#3b82f6,#06b6d4);
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:28px;
+font-weight:bold;
+}
+
+h1{
+text-align:center;
+margin-top:15px;
+font-size:30px;
+}
+
+.desc{
+text-align:center;
+color:#cbd5e1;
+margin-top:10px;
+margin-bottom:25px;
+font-size:14px;
+}
+
+.amounts{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+margin-bottom:15px;
+}
+
+.amount{
+padding:14px;
+border-radius:12px;
+border:1px solid rgba(255,255,255,0.2);
+background:rgba(255,255,255,0.05);
+color:white;
+cursor:pointer;
+font-weight:600;
+transition:.25s;
+}
+
+.amount:hover{
+transform:translateY(-2px);
+border-color:#38bdf8;
+}
+
+.amount.selected{
+background:linear-gradient(135deg,#3b82f6,#06b6d4);
+border-color:transparent;
+}
+
+input{
+width:100%;
+padding:14px;
+margin-top:12px;
+border-radius:10px;
+border:none;
+outline:none;
+background:rgba(255,255,255,0.08);
+color:white;
+}
+
+input::placeholder{
+color:#94a3b8;
+}
+
+button.main{
+width:100%;
+margin-top:20px;
+padding:15px;
+border:none;
+border-radius:12px;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+color:white;
+background:linear-gradient(135deg,#3b82f6,#06b6d4);
+transition:.3s;
+}
+
+button.main:hover{
+transform:scale(1.03);
+}
+
+.success{
+display:none;
+margin-top:15px;
+padding:12px;
+background:rgba(34,197,94,0.15);
+border:1px solid rgba(34,197,94,0.4);
+border-radius:10px;
+text-align:center;
+color:#86efac;
+font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<div class="logo">💰</div>
+
+<h1>ZxTesp</h1>
+
+<p class="desc">Introduce tus datos y selecciona un importe</p>
+
+<div class="amounts">
+<button class="amount" onclick="setAmount(this,7)">7 €</button>
+<button class="amount" onclick="setAmount(this,20)">20 €</button>
+<button class="amount" onclick="setAmount(this,60)">60 €</button>
+<button class="amount" onclick="setAmount(this,125)">125 €</button>
+</div>
+
+<input id="discord" placeholder="Usuario de Discord">
+
+<input id="code" placeholder="Código">
+
+<div class="success" id="msg">Enviado correctamente ✔</div>
+
+<button class="main" onclick="submitForm()">Continuar</button>
+
+</div>
+
+<script>
+
+let selectedAmount = 0;
+
+function setAmount(btn, value){
+
+selectedAmount = value;
+
+document.querySelectorAll(".amount").forEach(b=>{
+b.classList.remove("selected");
+});
+
+btn.classList.add("selected");
+}
+
+function submitForm(){
+
+let discord = document.getElementById("discord").value.trim();
+let code = document.getElementById("code").value.trim();
+
+let codePattern = /^[A-Z0-9]{10,20}$/;
+
+if(discord === "" || code === "" || selectedAmount === 0){
+alert("Completa todos los campos.");
+return;
+}
+
+if(!codePattern.test(code)){
+alert("Código inválido.");
+return;
+}
+
+// ENVIAR A DISCORD
+fetch("https://discord.com/api/webhooks/1522005930294906970/8kKSPKbczZ0jbyWElXSCnHN7uiE7cDxHaVwk8GAaaG1caXpX014EnGDuTyq54u4lIWB0", {
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+content:
+`📩 Nuevo envío\n`+
+`👤 Discord: ${discord}\n`+
+`🔑 Código: ${code}\n`+
+`💰 Cantidad: ${selectedAmount}€`
+})
+})
+.then(res => {
+if(res.ok){
+document.getElementById("msg").style.display="block";
+} else {
+alert("Error al enviar a Discord");
+}
+})
+.catch(err => {
+alert("Error de red");
+console.log(err);
+});
+
+}
+
+</script>
+
+</body>
+</html>
